@@ -1,0 +1,26 @@
+# TAKE 1: write, compile, run, power cut, run again, attack the kernel. Slow, with holds.
+rm hello.rs hello
+@raw "\x0c"
+@wait 2
+@type "edit hello.rs\r" => new file
+@wait 1.5
+@type "fn main() {\r    let mut n = 27i64;\r    let mut steps = 0i64;\r    while n != 1 {\r        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };\r        steps += 1;\r    }\r    println!(\"27 reaches 1 after {} steps\", steps);\r}\r"
+@wait 2
+@raw "\x13" => Saved
+@wait 3
+@raw "\x11" => pi> $
+@wait 1.5
+@type "rc hello.rs\r" => compiled hello.rs
+@wait 3
+@type "./hello\r" => 27 reaches 1 after 111 steps
+@wait 5
+@power
+@wait 4
+@type "ls\r" => hello.rs
+@wait 2.5
+@type "./hello\r" => 27 reaches 1 after 111 steps
+@wait 4
+@type "crash kernel\r" => killed crash.*Everything else keeps running
+@wait 5
+@type "echo still alive\r" => \nstill alive
+@wait 5

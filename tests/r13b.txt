@@ -1,0 +1,41 @@
+echo x > t.txt
+echo 'echo "$1 squared is $(($1*$1))"' > sq.sh
+spin & => started
+spin 3 & => started
+jobs => \[1\] running.*\[2\] running
+@raw "fg 1\r" => spin
+@wait 0.5
+@raw "\x1a" => stopped
+ps => spin .*stopped
+jobs => \[1\] stopped
+bg 1
+ps => spin .*(running|ready)
+kill %1
+@wait 0.5
+echo gone => ended with code 130
+@raw "seq 100000000 | sort\r" => seq
+@wait 0.3
+@raw "\x03" => pi> $
+@raw "while true; do true; done\r" => done
+@wait 0.3
+@raw "\x03" => pi> $
+time sleep 1 => 1\.0\d\d s
+@raw "hel\t" => hel
+@raw "\x15ech\t tab works\r" => \ntab works
+@raw "ec\x1b[C\r" => tab works
+@raw "\x12squa\r" => sq.sh
+@raw "\x15echo abc\x1b[D\x1b[D\x7fX\r" => \nXbc
+@raw "top\r" => programs
+@wait 1.2
+@shot r13_top.png
+@raw "q" => pi> $
+crash kernel | wc -l => killed crash
+seq 5 | crash null => killed crash
+sleep 1 | seq 2 > out.txt; cat out.txt => 1\r?\n2
+nosuch | wc -l => nosuch: not found
+free | grep program => 41[456] of 416
+check => 0 damaged
+@power
+history | grep -c echo => \n[1-9]\d?\r?\n
+./sq.sh 7 => 7 squared is 49
+rm t.txt sq.sh out.txt

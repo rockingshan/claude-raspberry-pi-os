@@ -1,0 +1,8 @@
+target/
+kernel/src/programs.rs
+*.img
+__pycache__/
+extra/
+run/
+logs/
+tftp/

@@ -1,0 +1,16 @@
+[
+  {"cut": 1, "confirmed": 8, "found": 8, "torn_directory": false, "ok": true},
+  {"cut": 2, "confirmed": 14, "found": 14, "torn_directory": false, "ok": true},
+  {"cut": 3, "confirmed": 23, "found": 24, "torn_directory": false, "ok": true},
+  {"cut": 4, "confirmed": 29, "found": 30, "torn_directory": false, "ok": true},
+  {"cut": 5, "confirmed": 36, "found": 36, "torn_directory": false, "ok": true},
+  {"cut": 6, "confirmed": 40, "found": 41, "torn_directory": false, "ok": true},
+  {"cut": 7, "confirmed": 44, "found": 45, "torn_directory": false, "ok": true},
+  {"cut": 8, "confirmed": 54, "found": 55, "torn_directory": false, "ok": true},
+  {"cut": 9, "confirmed": 59, "found": 59, "torn_directory": false, "ok": true},
+  {"cut": 10, "confirmed": 66, "found": 66, "torn_directory": false, "ok": true},
+  {"cut": 11, "confirmed": 75, "found": 75, "torn_directory": false, "ok": true},
+  {"cut": 12, "confirmed": 78, "found": 78, "torn_directory": false, "ok": true},
+  {"cut": 13, "confirmed": 90, "found": 90, "torn_directory": false, "ok": true},
+  {"cut": 14, "confirmed": 93, "found": 93, "torn_directory": false, "ok": true}
+]

@@ -1,0 +1,3 @@
+exit => kernel> 
+[60s] install => INSTALL OK
+sh => pi> $

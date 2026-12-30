@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""pi-ctl: the lab's hands on the real Raspberry Pi 4.
+
+  pi-ctl deploy <kernel8.img>          copy into the TFTP folder, log sha256
+  pi-ctl power on|off|cycle|status     smart plug (your own command, see PI_POWER)
+  pi-ctl mark "text"                   write a marker line into the serial log
+  pi-ctl console [--lines N]           serial output since the last boot marker
+  pi-ctl send "text"                   type into the Pi's UART (\\n = enter)
+  pi-ctl boot <img> [--expect RE] [--timeout S] [--note TEXT]
+                                       deploy + power cycle + wait; logs an attempt in logs/attempts.jsonl
+"""
+import argparse, datetime, hashlib, json, os, re, shutil, socket, subprocess, sys, time
+
+LAB = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+TFTP = os.environ.get("PI_TFTP", os.path.join(LAB, "tftp"))   # the folder the Pi boots from over the network
+LOGDIR = os.path.join(LAB, "logs", "serial")
+POWER = os.environ.get("PI_POWER", "pi-power")   # your command for the smart plug: on | off | cycle SECONDS | status
+ATTEMPTS = os.path.join(LAB, "logs", "attempts.jsonl")
+SOCK = os.path.join(LAB, "run", "serial.sock")
+BOOT_MARK = "=== PI-CTL BOOT"
+
+
+def now():
+    return datetime.datetime.now()
+
+
+def log_path():
+    return os.path.join(LOGDIR, now().strftime("%Y-%m-%d") + ".log")
+
+
+def mark(text):
+    os.makedirs(LOGDIR, exist_ok=True)
+    with open(log_path(), "a") as f:
+        f.write(f"{now().isoformat(timespec='milliseconds')} {text}\n")
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def deploy(img):
+    dst = os.path.join(TFTP, "kernel8.img")
+    os.makedirs(TFTP, exist_ok=True)
+    shutil.copyfile(img, dst)
+    h = sha(dst)
+    mark(f"=== PI-CTL DEPLOY {os.path.basename(img)} sha256={h[:16]} bytes={os.path.getsize(dst)}")
+    return h
+
+
+def power(action, off_s=3):
+    args = [POWER, action] + ([str(off_s)] if action == "cycle" else [])
+    mark(f"=== PI-CTL POWER {action}")
+    out = subprocess.run(args, capture_output=True, text=True)
+    return (out.stdout + out.stderr).strip()
+
+
+def since_last_boot():
+    try:
+        lines = open(log_path()).read().splitlines()
+    except FileNotFoundError:
+        return []
+    idx = max((i for i, l in enumerate(lines) if BOOT_MARK in l), default=0)
+    return lines[idx:]
+
+
+def send(text):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.connect(SOCK)
+    s.sendall(text.encode().decode("unicode_escape").encode("latin-1"))
+    s.close()
+
+
+def boot(img, expect, timeout, note):
+    n = 1
+    if os.path.exists(ATTEMPTS):
+        n = sum(1 for _ in open(ATTEMPTS)) + 1
+    h = deploy(img)
+    mark(f"{BOOT_MARK} #{n} {os.path.basename(img)} sha256={h[:16]} note={note!r}")
+    t0 = time.time()
+    power("cycle")
+    result, hit = "timeout", None
+    rx = re.compile(expect) if expect else None
+    while time.time() - t0 < timeout:
+        time.sleep(0.5)
+        lines = since_last_boot()
+        # only what the Pi sent (" | " lines), never our own marker lines (attempt #11 matched its own note)
+        body = "\n".join(l for l in lines if " | " in l)
+        if rx and (m := rx.search(body)):
+            result, hit = "pass", m.group(0)
+            break
+        if re.search(r"PANIC|panic|EXCEPTION|Synchronous", body) and rx:
+            time.sleep(1.5)
+            result = "fault"
+            break
+    elapsed = round(time.time() - t0, 1)
+    lines = since_last_boot()
+    rec = {"n": n, "time": now().isoformat(timespec="seconds"), "image": os.path.basename(img), "sha256": h,
+           "note": note, "expect": expect, "result": result, "match": hit, "seconds": elapsed,
+           "serial_lines": len(lines)}
+    with open(ATTEMPTS, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    mark(f"=== PI-CTL RESULT #{n} {result} after {elapsed}s")
+    print("\n".join(lines))
+    print(f"\n[attempt #{n}: {result} after {elapsed}s]")
+    return 0 if result == "pass" else 1
+
+
+def main():
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("deploy").add_argument("img")
+    pw = sub.add_parser("power"); pw.add_argument("action", choices=["on", "off", "cycle", "status"])
+    sub.add_parser("mark").add_argument("text")
+    c = sub.add_parser("console"); c.add_argument("--lines", type=int, default=200)
+    sub.add_parser("send").add_argument("text")
+    b = sub.add_parser("boot"); b.add_argument("img"); b.add_argument("--expect", default="")
+    b.add_argument("--timeout", type=float, default=60); b.add_argument("--note", default="")
+    a = p.parse_args()
+    if a.cmd == "deploy": print(deploy(a.img))
+    elif a.cmd == "power": print(power(a.action))
+    elif a.cmd == "mark": mark(a.text)
+    elif a.cmd == "console": print("\n".join(since_last_boot()[-a.lines:]))
+    elif a.cmd == "send": send(a.text)
+    elif a.cmd == "boot": sys.exit(boot(a.img, a.expect, a.timeout, a.note))
+
+
+if __name__ == "__main__":
+    main()

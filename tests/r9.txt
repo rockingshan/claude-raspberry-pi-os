@@ -1,0 +1,24 @@
+run hello from the owner => You said: from the owner.*exited: 0
+run crash kernel => tried to write 0x80000 \(kernel memory\): permission fault.*exited: 139
+run crash read => tried to read .*kernel memory.*exited: 139
+run crash jump => tried to execute 0x80000.*exited: 139
+run crash device => tried to write 0xfe201000.*exited: 139
+run crash null => null pointer.*exited: 139
+run crash stack => overflow.*exited: 139
+run crash irq => killed crash.*exited: 139
+run crash udf => undefined.*exited: 139
+run crash code => permission fault.*exited: 139
+run crash syscall => EFAULT.*exited: 0
+run nothere => no such program
+run spin 3 & => started
+run spin 3 & => started
+run spin 3 & => started
+run spin 3 & => started
+run spin 3 & => started
+@wait 1
+@shot r9.png
+run counter 3 => 3/3.*exited: 0
+@wait 3
+@raw "run spin\r" => run spin
+@raw "\x03" => exited: 130
+mem => program pages (\d+) free of \1

@@ -1,0 +1,28 @@
+help => programs .*edit.*hello
+ls bin/ => bin/hello
+hello from the disk => You said: from the disk
+echo the kernel wrote this > notes.txt
+cat notes.txt => the kernel wrote this
+cp notes.txt copy.txt
+rm notes.txt
+cat notes.txt => no such file
+cp bin/hello bin/hi
+hi renamed => You said: renamed
+rm bin/hi
+hi => hi: not found
+notes.txt => notes.txt: not found
+copy.txt => not found
+bin/nothing => not found
+echo junk > bin/junk
+junk => not a program
+rm bin/junk
+crash kernel => killed crash.*ended with code 139
+spin 4 & => started
+spin 4 & => started
+ps => sh .*user.*spin
+free => disk .*KiB used
+check => 0 damaged
+@power
+cat copy.txt => the kernel wrote this
+notes.txt => not found
+check => 0 damaged

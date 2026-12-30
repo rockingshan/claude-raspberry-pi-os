@@ -1,0 +1,6 @@
+info => Cortex-A72
+[40s] mtest 2000 => MTEST OK
+primes 5000000 1 => 348513 primes
+primes 5000000 4 => 348513 primes
+ps => display
+@shot r8.png

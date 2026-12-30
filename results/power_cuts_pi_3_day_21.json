@@ -1,0 +1,23 @@
+[
+  {"cut": 1, "confirmed": 27173, "found": 27173, "torn_directory": false, "ok": true},
+  {"cut": 2, "confirmed": 27306, "found": 27306, "torn_directory": false, "ok": true},
+  {"cut": 3, "confirmed": 27545, "found": 27546, "torn_directory": false, "ok": true},
+  {"cut": 4, "confirmed": 27702, "found": 27703, "torn_directory": false, "ok": true},
+  {"cut": 5, "confirmed": 27902, "found": 27902, "torn_directory": false, "ok": true},
+  {"cut": 6, "confirmed": 28058, "found": 28058, "torn_directory": false, "ok": true},
+  {"cut": 7, "confirmed": 28283, "found": 28283, "torn_directory": false, "ok": true},
+  {"cut": 8, "confirmed": 28387, "found": 28387, "torn_directory": false, "ok": true},
+  {"cut": 9, "confirmed": 28595, "found": 28596, "torn_directory": false, "ok": true},
+  {"cut": 10, "confirmed": 28679, "found": 28679, "torn_directory": false, "ok": true},
+  {"cut": 11, "confirmed": 28846, "found": 28846, "torn_directory": false, "ok": true},
+  {"cut": 12, "confirmed": 28962, "found": 28962, "torn_directory": false, "ok": true},
+  {"cut": 13, "confirmed": 29160, "found": 29160, "torn_directory": false, "ok": true},
+  {"cut": 14, "confirmed": 29265, "found": 29265, "torn_directory": false, "ok": true},
+  {"cut": 15, "confirmed": 29348, "found": 29348, "torn_directory": false, "ok": true},
+  {"cut": 16, "confirmed": 29524, "found": 29524, "torn_directory": false, "ok": true},
+  {"cut": 17, "confirmed": 29751, "found": 29752, "torn_directory": false, "ok": true},
+  {"cut": 18, "confirmed": 2984, "found": 29843, "torn_directory": false, "ok": true},
+  {"cut": 19, "confirmed": 29939, "found": 29939, "torn_directory": false, "ok": true},
+  {"cut": 20, "confirmed": 30118, "found": 30118, "torn_directory": false, "ok": true},
+  {"cut": 21, "confirmed": 30202, "found": 30203, "torn_directory": false, "ok": true}
+]

@@ -1,0 +1,6 @@
+disk => not mounted
+mkfs => To go ahead: mkfs erase
+[60s] mkfs erase => MKFS OK
+[60s] install => INSTALL OK
+[60s] diskspeed => read back identical Ok\(true\)
+sh => pi> $

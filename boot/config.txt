@@ -1,0 +1,11 @@
+# Netboot config for the lab kernel (not Raspberry Pi OS)
+arm_64bit=1
+kernel=kernel8.img
+enable_uart=1
+# PL011 UART0 on GPIO14/15 (Bluetooth off): fixed clock, no dependency on the core clock
+dtoverlay=disable-bt
+# 1080p60 to match the capture card
+hdmi_group=1
+hdmi_mode=16
+hdmi_force_hotplug=1
+disable_overscan=1

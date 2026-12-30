@@ -1,0 +1,23 @@
+# TAKE 2: the shell, the compiler's error message, Mandelbrot, top with real load
+@raw "\x0c"
+@wait 2
+@type "seq 1000 | grep 9 | wc -l\r" => \n271
+@wait 3
+@type "for x in 1 2 3; do echo \"$x squared is $((x*x))\"; done\r" => 3 squared is 9
+@wait 3
+echo 'fn main() { let x: usize = 1i64; }' > bad.rs
+@type "rc bad.rs\r" => expected `usize`
+@wait 4
+@raw "\x0c"
+@wait 1
+@type "rc -r samples/mandel.rs\r" => @@@@.*pi> $
+@wait 5
+@raw "\x0c"
+@type "spin 14 &\r" => started
+@type "spin 14 &\r" => started
+@type "spin 14 &\r" => started
+@wait 1
+@type "top\r" => programs
+@wait 8
+@type "q" => pi> $
+@wait 2

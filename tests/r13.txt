@@ -1,0 +1,27 @@
+echo one two three > t.txt => pi> $
+echo four >> t.txt
+cat t.txt | wc => 2 lines, 4 words, 19 bytes
+cat < t.txt | grep four => \nfour
+seq 1000 | grep 9 | wc -l => \n271\r?\n
+seq 100000 | sort -n -r | head -3 => 100000\r?\n99999\r?\n99998
+[20s] yes | head -2 => y\r?\ny\r?\n
+[20s] seq 200000 | tail -1 => \n200000
+echo hello | rev => rev: not found
+ls -1 bin/ | grep -c e => \n1\d\r?\n
+history | tail -1 => history
+x=5; echo $x "$x$x" '$x' $((x*2+1)) => 5 55 \$x 11
+echo $(seq 3) and "$(seq 2 | wc -l)" => 1 2 3 and 2
+for f in a b c; do echo -n "<$f>"; done; echo => <a><b><c>
+i=0; while [ $i -lt 5 ]; do i=$((i+1)); if [ $i = 3 ]; then echo three; elif [ $i -gt 3 ]; then echo big $i; else echo small $i; fi; done => small 1.*small 2.*three.*big 4.*big 5
+true && echo yes || echo no => \nyes
+false && echo yes || echo no => \nno
+cat nofile || echo "it failed: $?" => it failed: 1
+echo 'for n in $@; do echo "$n squared is $((n*n))"; done' > sq.sh
+./sq.sh 3 12 => 3 squared is 9.*12 squared is 144
+echo $((1/0)) => division by zero
+echo "two words" > "t w"; cat "t w" => two words
+rm "t w"
+echo t*.txt => \nt.txt
+( => a command is missing
+echo a | => \.\.\. $
+@raw "wc -c\r" => \n2\r?\n

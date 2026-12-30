@@ -1,0 +1,15 @@
+@raw "edit story.txt\r" => new file
+@raw "Dear viewer,\r\rClaude wrote this editor in Rust.\rIt runs as an ordinary program,\ron an OS that did not exist yesterday.\r" => line 6/6
+@raw "\x1b[A\x1b[A\x1b[A\x1b[A\x1b[A\x1b[HOh, " => col 5
+@raw "\x13" => Saved: 1\d\d bytes
+@shot r12_editor.png
+@raw "\x11" => pi> $
+cat story.txt => Oh, Dear viewer,.*Claude wrote.*yesterday
+@power
+cat story.txt => Oh, Dear viewer,.*Claude wrote.*yesterday
+@raw "edit story.txt\r" => bytes read
+@raw "\x06program\r" => line 4/
+@raw "\x0b\x15\x15" => line 6/6|line 6/7
+@raw "\x11" => Not saved
+@raw "\x11" => pi> $
+cat story.txt => Oh, Dear viewer,.*Claude wrote.*yesterday

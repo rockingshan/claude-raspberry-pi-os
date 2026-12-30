@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Sit at the OS: your keys go to the Pi, its output comes back. Works next to the logger, so everything stays recorded.
+Leave with Ctrl-] . The editor uses 156x34 characters: make the window at least that big."""
+import datetime, json, os, select, socket, sys, termios, time, tty
+LAB = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+log = lambda: LAB + "/logs/serial/" + datetime.datetime.now().strftime("%Y-%m-%d") + ".jsonl"
+class Discreet:
+    """Hides what the Pi's own bootloader prints: it names this network's addresses and the board's serial number, and this window may be filmed."""
+    def __init__(s): s.tail = b""; s.hidden = None; s.since = 0
+    def __call__(s, b):
+        if s.hidden is None:
+            t = s.tail + b; i = t.find(b"RPi: BOOT")
+            if i < 0: s.tail = t[-8:]; return b
+            keep = t[:i][len(s.tail):]; s.hidden = t[i:]; s.since = time.time(); s.tail = b""
+            return keep + b"\r\n(the Pi is starting)\r\n" + s.system()
+        s.hidden += b; return s.system()
+    def system(s): # our own system says its name first; from there on everything is shown again
+        i = s.hidden.find(b"\x1b[1mpikernel")
+        if i < 0: return b""
+        r = s.hidden[i:]; s.hidden = None; return s(r)
+    def late(s): # nothing started: say so, without showing the log
+        if s.hidden is None or time.time() - s.since < 60: return b""
+        s.since = time.time(); return b"(still nothing; the full log is in logs/serial)\r\n"
+def send(b):
+    c = socket.socket(socket.AF_UNIX); c.connect(LAB + "/run/serial.sock"); c.sendall(b); c.close()
+show = Discreet()
+size = os.get_terminal_size()
+if size.columns < 157 or size.lines < 34: print(f"(window is {size.columns}x{size.lines}; the editor needs 157x34, so shrink the font)")
+print("connected, Ctrl-] leaves"); f = open(log()); f.seek(0, 2); path = f.name; old = termios.tcgetattr(0); tty.setraw(0)
+try:
+    while True:
+        if select.select([0], [], [], 0.015)[0]:
+            b = os.read(0, 256)
+            if b"\x1d" in b: break
+            try: send(b)
+            except OSError: os.write(1, b"\r\n(key not sent: the serial logger is not listening. Is tools/serial_logger.py running?)\r\n")
+        while True:
+            at = f.tell(); l = f.readline()
+            if not l.endswith("\n"): f.seek(at); break
+            os.write(1, show(json.loads(l)["d"].encode("latin-1", "replace")))
+        os.write(1, show.late())
+        if log() != path and os.path.exists(log()): f = open(log()); path = f.name
+finally:
+    termios.tcsetattr(0, termios.TCSADRAIN, old); print("\nleft the OS")

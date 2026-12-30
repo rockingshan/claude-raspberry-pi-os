@@ -1,0 +1,18 @@
+rm bundle tmp/suite hello.rs hello
+clear
+@type "edit hello.rs\r" => new file
+@type "fn main() {\r    let mut n = 27i64;\r    let mut steps = 0i64;\r    while n != 1 {\r        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };\r        steps += 1;\r    }\r    println!(\"27 reaches 1 after {} steps\", steps);\r}\r"
+@shot final_1_editor.png
+@type "\x13" => Saved
+@type "\x11" => pi> $
+@type "rc hello.rs\r" => compiled hello.rs
+@type "./hello\r" => 27 reaches 1 after 111 steps
+@shot final_2_run.png
+@wait 1
+@power
+@type "cat hello.rs | grep steps\r" => println
+@type "./hello\r" => 27 reaches 1 after 111 steps
+@type "crash kernel\r" => killed crash.*Everything else keeps running
+@type "echo still alive\r" => \nstill alive
+@type "check\r" => 0 damaged
+@shot final_3_after.png

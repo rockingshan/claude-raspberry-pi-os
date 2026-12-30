@@ -1,0 +1,5 @@
+# many programs at once, all touching the disk and dying in different ways; memory must come back
+free => kernel heap
+[50s] stress => STRESS OK
+check => 0 damaged
+free => program memory  416 of 416|program memory  41[56]

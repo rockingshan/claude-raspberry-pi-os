@@ -1,0 +1,13 @@
+rm hi.rs
+@raw "edit hi.rs\r" => new file
+@raw "fn main() {\rlet mut a = [3i64, 1, 2];\rfor i in 0usize..=3 {\rprintln!(\"{}\", a[i])\r}\r}\r\x13" => Saved
+@raw "\x11" => pi> $
+rc hi.rs => compiled hi.rs
+./hi => 3\r?\n1\r?\n2\r?\n.*panicked at line 4: index out of bounds: the len is 3 but the index is 3
+echo 'fn main() { let x: usize = 1i64; }' > bad.rs
+rc bad.rs => expected `usize`, found `i64`.*bad.rs:1
+rc -r samples/primes.rs => 2262 primes below 20000
+rc -r samples/queens.rs => 8 queens:  92 ways
+rc -r samples/sort.rs | wc -l => \n2\r?\n|\n1\r?\n
+rc -r samples/mandel.rs => @@@@
+@shot r14_mandel.png

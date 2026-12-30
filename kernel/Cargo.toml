@@ -1,0 +1,19 @@
+[package]
+name = "pikernel"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "pikernel"
+path = "src/main.rs"
+test = false
+bench = false
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+debug = true
+overflow-checks = true
